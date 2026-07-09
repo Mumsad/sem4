@@ -1,0 +1,67 @@
+Create VM
+1. Download VMware Player.
+2. Download Ubuntu ISO
+3. Install vmware player
+4. Create VM of Ubuntu using vmware player
+Step 1:Visit the official Ubuntu website https://ubuntu.com/download/desktop and download the latest version of the Ubuntu Desktop ISO. Choose the appropriate architecture (32-bit or 64-bit) based on your system
+Create a New Virtual Machine in VMware Workstation
+
+
+Step 9:The commands to install Docker on Ubuntu from the terminal are: Commad for terminal:
+sudo apt-get install curl
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
+sudo add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu
+$(lsb_release -cs) stable" sudo apt-get update
+apt-cache policy docker-ce sudo apt-get install -y docker-ce
+
+Step 10:Next, we need to create a docker network. We'll name it "srcmake-iroha-network".
+sudo docker run --name some-postgres \
+-e POSTGRES_USER=postgres \
+-e POSTGRES_PASSWORD=mysecretpassword \
+-p 5432:5432 \
+--network=srcmake-iroha-network \
+-d postgres:9.5
+
+Step 12:Next, we'll create a volume of persistant storage named "blockstore" to store the blocks for our blockchain.
+sudo docker volume create blockstore
+
+Step 13:Now, we need to configure Iroha on the network. Download the Iroha code from github. (And install git if you don't already have it.)
+sudo apt-get install git
+git clone -b develop https://github.com --depth=1
+
+Step 14:We're going to use the Iroha configuration that's been prepared as an example to run the Iroha docker container.
+sudo docker run -it --name iroha \
+-p 50051:50051 \
+-v $(pwd)/iroha/example:/opt/iroha_data \
+-v blockstore:/tmp/block_store \
+--network=srcmake-iroha-network \
+--entrypoint=/bin/bash \
+hyperledger/iroha:x86_64-develop-latest
+
+Step 15:Now we're going to actually run Iroha.
+irohad --config config.docker --genesis_block genesis.block --keypair_name node0
+
+Step 16:Open a new terminal (don't close the one with our Iroha network!) and attach the docker container to our terminal
+sudo docker exec -it iroha /bin/bash
+
+Step 17:We should be inside the docker container's shell. Launch the iroha-cli tool and login as admin@test
+iroha-cli -account_name admin@test
+
+Step 18:Type 1 and press enter to start a new transaction.
+
+Step 19:Type 10 and create an domain with the id "srcmakeFarm". The default role name is role (list of permissions) the domain has, and we'll give it a "user" role that was created for us as part of this example
+ srcmakeFarm
+ user
+
+Step 20:Next, let's add some sheep to our farm. Type 1 to add one more command to the transaction. Then type 14 to create the sheep asset. It belongs to the domain srcmakeFarm, and the precision is 0 (meaning we don't allow decimals. Sheeps only come in whole numbers.)
+
+Step 21:Our farm looks pretty good, so let's send this to Iroha peer (the network) by typing 2. The peer address is "localhost" and it's on port "50051".
+localhost
+50051
+
+Step 22:Type 1 to make another transaction. Type 16 to add some quantity to an asset. The account is "admin@test", the asset is "sheep#srcmakeFarm" (notice the #domain), there are 50 sheep, and the precision is 0. Type 2 and send it to local host
+
+Step 23:Making A Query
+Let's check how many sheep we have. Type 2 to make a new query this time
+
+Step 24:The account that owns the sheep is "admin@test", the asset we need is "sheep#srcmakeFarm". Send the query request to "localhost" at port "50051".

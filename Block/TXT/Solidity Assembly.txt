@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+library Sum {
+    // Visibility changed to 'internal' for 0.8.x compatibility
+    function sumUsingInlineAssembly(uint[] memory _data) internal pure returns (uint o_sum) {
+        for (uint i = 0; i < _data.length; ++i) {
+            assembly {
+                // Accessing array elements in memory:
+                // _data is the pointer to the array
+                // add(_data, 0x20) skips the first 32 bytes (which store array length)
+                // mul(i, 0x20) offsets by 32 bytes for each index
+                o_sum := add(o_sum, mload(add(add(_data, 0x20), mul(i, 0x20))))
+            }
+        }
+    }
+}
+
+contract Test {
+    uint[] data;
+
+    // Added constructor to initialize the array since 0.8.x is stricter
+    constructor() {
+        data.push(1);
+        data.push(2);
+        data.push(3);
+        data.push(4);
+        data.push(5);
+    }
+
+    function sum() external view returns(uint) {
+        return Sum.sumUsingInlineAssembly(data);
+    }
+}

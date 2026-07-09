@@ -1,0 +1,43 @@
+Write a Solidity program that demonstrates function overloading, mathematical functions, and cryptographic functions
+
+Access Remix Ethereum IDE.
+ In Remix, go to the "File Explorers" tab and click the "+" icon to create a new file for each program.
+ Use Solidity version ^0.5.0 as specified in the code.
+ Deploy contracts in Remix’s JavaScript VM environment to test and observe outputs.
+
+
+
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+contract SolidityTest {
+    // Constructor visibility (public) removed for 0.8.x
+    constructor() {}
+
+    function getResult() public pure returns (string memory) {
+        uint a = 1;
+        uint b = 2;
+        uint result = a + b;
+        return integerToString(result);
+    }
+
+    function integerToString(uint _i) internal pure returns (string memory) {
+        if (_i == 0) {
+            return "0";
+        }
+        uint j = _i;
+        uint len;
+        while (j != 0) {
+            len++;
+            j /= 10;
+        }
+        bytes memory bstr = new bytes(len);
+        uint k = len - 1;
+        while (_i != 0) {
+            // 'byte' is updated to 'bytes1' for 0.8.x
+            bstr[k--] = bytes1(uint8(48 + (_i % 10)));
+            _i /= 10;
+        }
+        return string(bstr);
+    }
+}

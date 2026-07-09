@@ -1,0 +1,39 @@
+import numpy as np
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+
+# XOR input and output data
+X = np.array([[0, 0],
+              [0, 1],
+              [1, 0],
+              [1, 1]])
+y = np.array([[0],
+              [1],
+              [1],
+              [0]])
+
+# Create the neural network model
+model = Sequential()
+
+# Hidden layer with 2 neurons and ReLU activation
+model.add(Dense(2, input_dim=2, activation='relu'))
+
+# Output layer with sigmoid activation
+model.add(Dense(1, activation='sigmoid'))
+
+# Compile the model
+model.compile(loss='binary_crossentropy',
+              optimizer='adam',
+              metrics=['accuracy'])
+
+# Train the model
+model.fit(X, y, epochs=1000, verbose=0)
+
+# Test the model
+predictions = model.predict(X)
+
+# Display results
+print("Input Output")
+for i in range(len(X)):
+    # Indented this line to fix the IndentationError
+    print(X[i], "=", round(predictions[i][0]))

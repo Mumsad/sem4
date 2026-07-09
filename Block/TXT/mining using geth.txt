@@ -1,0 +1,51 @@
+S1 : install geth
+gethetereum file dowbload
+
+S2: Set the environment path
+set path of geth file which is installed
+
+S3: RUN CMD AS ADMINISTRATOR
+>>geth attach \\.\\pipe\geth.ipc
+
+S3 : CReate A data Directory or a folder 
+name it : mychaindata
+run in cmd :>> -geth init genesis.json --datadir mychaindata
+
+S4: Create a Genesis Block
+Create a file called genesis.json:
+
+{
+"config":{
+"chainId" : 1234,
+"homesteadBloack":0,
+"eip150Block":0,
+"eip155Block":0,
+"eip158Block":0,
+"byzantiumBloack":0,
+constantinopeBlock":0,
+"petersburgBlock"=0,
+"istanbulBlocl:0,
+"berlinBlock" : 0,
+"londonBlock":0,
+"terminalTotalDifficulty":0
+},
+"difficulty":"1",
+"gasLimit":"8000000",
+"alloc":{}
+}
+
+Initialize the Private Blockchain
+Go to mychain folder and run in cmd
+mychaindata>geth --datadir mychaindata init genesis.json
+A NEW GENESIS WILL BE CREATED IN MYCHASIN FOLDER
+
+S5 : Create A NEW ETHEREUM ACCOUNT
+>> run mychain in cmd
+mychaindata>geth account new --datadir mychaindata
+the give pass to it
+>geth --datadir mychaindata --networked 1234 --http --http.apo "eth,net,web3,admin,mininer"  -authrpc.jwtsecret mychaindata/geth/jwtsecret --mine --allow-insecure-unlock console
+
+S6 : INSIDE THE JS CONSOLE 
+TO START JSCONSOLE IN CMD : geth attach \\pipe\geth.ipc
+>>eth.accounts
+

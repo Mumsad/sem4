@@ -1,0 +1,43 @@
+Access Remix Ethereum IDE.
+ In Remix, go to the "File Explorers" tab and click the "+" icon to create a new file for each program.
+ Use Solidity version ^0.5.0 as specified in the code.
+ Deploy contracts in Remix’s JavaScript VM environment to test and observe outputs
+
+
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+contract SolidityTest {
+    constructor() {
+        // Constructor visibility (public) is removed for 0.8.x compatibility
+    }
+
+    function getResult() pure public returns (string memory) {
+        uint256 a = 1;
+        uint256 b = 2;
+        uint256 result = a + b;
+        return integerToString(result);
+    }
+
+    function integerToString(uint256 _i) internal pure returns (string memory) {
+        if (_i == 0) {
+            return "0";
+        }
+
+        uint256 j = _i;
+        uint256 len;
+        while (j != 0) {
+            len++;
+            j /= 10;
+        }
+
+        bytes memory bstr = new bytes(len);
+        uint256 k = len - 1;
+        while (_i != 0) {
+            bstr[k--] = bytes1(uint8(48 + (_i % 10)));
+            _i /= 10;
+        }
+
+        return string(bstr); // access local variable
+    }
+}

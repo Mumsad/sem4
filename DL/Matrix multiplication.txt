@@ -1,0 +1,8 @@
+import tensorflow as tf
+
+A = tf.constant([[1, 2], [3, 4]], dtype=tf.float32)
+B = tf.constant([[5, 6], [7, 8]], dtype=tf.float32)
+
+matmul_result = tf.matmul(A, B)
+
+print("Matrix Multiplication Result:\n", matmul_result)

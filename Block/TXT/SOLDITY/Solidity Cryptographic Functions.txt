@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+contract Test {
+    function callKeccak256() public pure returns(bytes32 result) {
+        // In 0.8.x, you must use abi.encodePacked for string hashing
+        return keccak256(abi.encodePacked("ABC"));
+    }
+}

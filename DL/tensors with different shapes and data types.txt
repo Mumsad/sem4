@@ -1,0 +1,17 @@
+import tensorflow as tf
+# Scalar
+scalar = tf.constant(5)
+# Vector (1D)
+vector = tf.constant([1, 2, 3], dtype=tf.int32)
+# Matrix (2D)
+matrix = tf.constant([[1.0, 2.0], [3.0, 4.0]], dtype=tf.float32)
+# 3D Tensor
+tensor_3d = tf.constant([
+    [[1, 2], [3, 4]],
+    [[5, 6], [7, 8]]
+], dtype=tf.int64)
+
+print("Scalar:", scalar)
+print("Vector:", vector)
+print("Matrix:\n", matrix)
+print("3D Tensor:\n", tensor_3d)

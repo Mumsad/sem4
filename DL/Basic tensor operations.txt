@@ -1,0 +1,14 @@
+import tensorflow as tf
+
+a = tf.constant([10, 20, 30], dtype=tf.float32)
+b = tf.constant([2, 4, 6], dtype=tf.float32)
+
+addition = tf.add(a, b)
+subtraction = tf.subtract(a, b)
+multiplication = tf.multiply(a, b)
+division = tf.divide(a, b)
+
+print("Addition:", addition)
+print("Subtraction:", subtraction)
+print("Multiplication:", multiplication)
+print("Division:", division)

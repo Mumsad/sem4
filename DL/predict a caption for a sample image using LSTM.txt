@@ -1,0 +1,72 @@
+import tensorflow as tf
+import numpy as np
+from tensorflow.keras.preprocessing.sequence import pad_sequences
+import matplotlib.pyplot as plt
+
+# Load image
+img_path = tf.keras.utils.get_file(
+    'img.jpg',
+    'https://tensorflow.org/images/surf.jpg'
+)
+img = tf.keras.preprocessing.image.load_img(img_path, target_size=(224,224))
+img = tf.keras.preprocessing.image.img_to_array(img)/255.0
+img = np.expand_dims(img, axis=0)
+
+# CNN feature extraction
+cnn = tf.keras.applications.MobileNetV2(weights='imagenet', include_top=False, pooling='avg')
+feature = cnn.predict(img)
+
+# Better caption
+captions = ["start person surfing on wave end"]
+tokenizer = tf.keras.preprocessing.text.Tokenizer()
+tokenizer.fit_on_texts(captions)
+vocab_size = len(tokenizer.word_index) + 1
+max_len = 6
+
+# Prepare data
+seq = tokenizer.texts_to_sequences(captions)[0]
+X1, X2, y = [], [], []
+for i in range(1, len(seq)):
+    in_seq = seq[:i]
+    # Removed stray header text from here
+    out_seq = seq[i]
+    in_seq = pad_sequences([in_seq], maxlen=max_len)[0]
+    X1.append(feature[0])
+    X2.append(in_seq)
+    y.append(out_seq)
+
+X1, X2, y = np.array(X1), np.array(X2), np.array(y)
+
+# Model
+img_input = tf.keras.Input(shape=(1280,))
+img_dense = tf.keras.layers.Dense(50, activation='relu')(img_input)
+seq_input = tf.keras.Input(shape=(max_len,))
+seq_embed = tf.keras.layers.Embedding(vocab_size, 20)(seq_input)
+seq_lstm = tf.keras.layers.LSTM(50)(seq_embed)
+decoder = tf.keras.layers.add([img_dense, seq_lstm])
+output = tf.keras.layers.Dense(vocab_size, activation='softmax')(decoder)
+
+model = tf.keras.Model([img_input, seq_input], output)
+model.compile(loss='sparse_categorical_crossentropy', optimizer='adam')
+
+# Train
+model.fit([X1, X2], y, epochs=100, verbose=0)
+
+# Predict
+index_word = {v:k for k,v in tokenizer.word_index.items()}
+text = "start"
+for i in range(max_len):
+    seq = tokenizer.texts_to_sequences([text])[0]
+    seq = pad_sequences([seq], maxlen=max_len)
+    pred = model.predict([feature, seq], verbose=0)
+    word = index_word[np.argmax(pred)]
+    text += " " + word
+    if word == "end":
+        break
+
+# Show
+plt.imshow(img[0])
+# Removed stray header text from here
+plt.title(text)
+plt.axis('off')
+plt.show()

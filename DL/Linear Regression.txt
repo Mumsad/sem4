@@ -1,0 +1,73 @@
+# linear_regression_tf.py
+import tensorflow as tf
+import numpy as np
+import matplotlib.pyplot as plt
+
+# -----------------------------
+# 1. Create Toy Dataset
+# -----------------------------
+square_feet = np.array([500, 800, 1000, 1200, 1500, 1800, 2000], dtype=float)
+prices = np.array([150, 200, 250, 300, 350, 400, 450], dtype=float)
+
+# Normalize data for stable training
+square_feet_norm = square_feet / 2000
+prices_norm = prices / 500
+
+# -----------------------------
+# 2. Build Linear Regression Model
+# -----------------------------
+model = tf.keras.Sequential([
+    tf.keras.layers.Dense(units=1, input_shape=[1]) # y = wx + b
+])
+
+model.compile(
+    optimizer=tf.keras.optimizers.SGD(learning_rate=0.1),
+    loss='mse'
+)
+
+# -----------------------------
+# 3. Train Model
+# -----------------------------
+history = model.fit(square_feet_norm, prices_norm,
+                    epochs=200,
+                    verbose=0)
+
+# -----------------------------
+# 4. Plot Training Loss
+# -----------------------------
+plt.figure(figsize=(10,4))
+plt.subplot(1,2,1)
+plt.plot(history.history['loss'])
+plt.title("Training Loss")
+plt.xlabel("Epoch")
+plt.ylabel("MSE Loss")
+
+# -----------------------------
+# 5. Plot Regression Line
+# -----------------------------
+predictions = model.predict(square_feet_norm)
+plt.subplot(1,2,2)
+plt.scatter(square_feet, prices, color='blue', label='Actual Data')
+plt.plot(square_feet, predictions * 500,
+         color='red', label='Regression Line')
+plt.xlabel("Square Feet")
+plt.ylabel("Price ($1000s)")
+plt.legend()
+plt.tight_layout()
+plt.show() # This requires a GUI backend; if it fails, the code is fine, but the environment isn't.
+
+# -----------------------------
+# 6. Show Learned Parameters
+# -----------------------------
+weight, bias = model.layers[0].get_weights()
+print("\nLearned Weight (normalized):", weight[0][0])
+print("Learned Bias (normalized):", bias[0])
+
+# -----------------------------
+# 7. Make Prediction on New Data
+# -----------------------------
+new_sqft = np.array([1600], dtype=float)
+new_sqft_norm = new_sqft / 2000
+predicted_price_norm = model.predict(new_sqft_norm)
+predicted_price = predicted_price_norm[0][0] * 500
+print(f"\nPredicted price for 1600 sq ft house: ${predicted_price:.2f}k")

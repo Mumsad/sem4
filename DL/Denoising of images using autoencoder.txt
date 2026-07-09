@@ -1,0 +1,72 @@
+import keras
+from keras.datasets import mnist
+from keras import layers
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 1. Load and Preprocess MNIST Data
+(X_train, _), (X_test, _) = mnist.load_data()
+X_train = X_train.astype('float32') / 255.
+X_test = X_test.astype('float32') / 255.
+
+# Reshape to include channel dimension (28, 28, 1)
+X_train = np.reshape(X_train, (len(X_train), 28, 28, 1))
+X_test = np.reshape(X_test, (len(X_test), 28, 28, 1))
+
+# 2. Generate Synthetic Noise
+noise_factor = 0.5
+X_train_noisy = X_train + noise_factor * np.random.normal(loc=0.0, scale=1.0, size=X_train.shape)
+X_test_noisy = X_test + noise_factor * np.random.normal(loc=0.0, scale=1.0, size=X_test.shape)
+
+# Ensure pixel values stay within [0, 1] range
+X_train_noisy = np.clip(X_train_noisy, 0., 1.)
+X_test_noisy = np.clip(X_test_noisy, 0., 1.)
+
+# 3. Build the Convolutional Autoencoder Architecture
+input_img = keras.Input(shape=(28, 28, 1))
+
+# Encoder
+x = layers.Conv2D(32, (3, 3), activation='relu', padding='same')(input_img)
+# Removed stray header text from here
+x = layers.MaxPooling2D((2, 2), padding='same')(x)
+x = layers.Conv2D(32, (3, 3), activation='relu', padding='same')(x)
+encoded = layers.MaxPooling2D((2, 2), padding='same')(x)
+
+# Decoder
+x = layers.Conv2D(32, (3, 3), activation='relu', padding='same')(encoded)
+x = layers.UpSampling2D((2, 2))(x)
+x = layers.Conv2D(32, (3, 3), activation='relu', padding='same')(x)
+x = layers.UpSampling2D((2, 2))(x)
+decoded = layers.Conv2D(1, (3, 3), activation='sigmoid', padding='same')(x)
+
+# Compile Model
+autoencoder = keras.Model(input_img, decoded)
+autoencoder.compile(optimizer='adam', loss='binary_crossentropy')
+
+# 4. Train the Model
+autoencoder.fit(X_train_noisy, X_train,
+                epochs=1,
+                batch_size=128,
+                shuffle=True,
+                validation_data=(X_test_noisy, X_test))
+
+# 5. Predict and Visualize Results
+predictions = autoencoder.predict(X_test_noisy)
+plt.figure(figsize=(20, 4))
+for i in range(1, 11):
+    # Display Original Noisy Images
+    ax = plt.subplot(2, 10, i)
+    plt.imshow(X_test_noisy[i].reshape(28, 28), cmap='gray')
+    ax.get_xaxis().set_visible(False)
+    # Removed stray header text from here
+    ax.get_yaxis().set_visible(False)
+    if i == 1: ax.set_title("Noisy Input")
+    
+    # Display Denoised (Reconstructed) Images
+    ax = plt.subplot(2, 10, i + 10)
+    plt.imshow(predictions[i].reshape(28, 28), cmap='gray')
+    ax.get_xaxis().set_visible(False)
+    ax.get_yaxis().set_visible(False)
+    if i == 1: ax.set_title("Denoised Output")
+
+plt.show()

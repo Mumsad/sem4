@@ -1,0 +1,11 @@
+import tensorflow as tf
+
+# Square matrix
+M = tf.constant([ [4.0, -2.0],
+[1.0, 1.0] ])
+
+# Compute eigenvalues and eigenvectors
+eigenvalues, eigenvectors = tf.linalg.eig(M)
+
+print("Eigenvalues:\n", eigenvalues)
+print("Eigenvectors:\n", eigenvectors)
